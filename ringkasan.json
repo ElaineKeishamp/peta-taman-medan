@@ -1,0 +1,214 @@
+{
+  "title": "Evaluasi Kualitas Pemetaan Tutupan Lahan Palu",
+  "evaluated": "2026-12-03",
+  "location": "Palu, Sulawesi Tengah, Indonesia",
+  "source": {
+    "dataset": "OpenEarthMap",
+    "authors": "Xia, Yokoya, Adriano, dan Broni-Bediako",
+    "source": "https://zenodo.org/records/7223446",
+    "paper": "https://doi.org/10.1109/WACV56688.2023.00619",
+    "labels_source": "https://zenodo.org/api/records/7223446/files/OpenEarthMap.zip/content",
+    "labels_annotation": "Anotasi manual tutupan lahan oleh penerbit OpenEarthMap",
+    "rgb_mirror": "https://huggingface.co/datasets/isp-uv-es/openearthmap-taco",
+    "rgb_mirror_commit": "520a1a366553a8bff85bb907df3fd66ca15cbbaf",
+    "attribution": "Citra xBD/Maxar, anotasi OpenEarthMap; pengemasan RGB oleh ISP Universitat de Valencia",
+    "license": "CC BY-NC-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "attribution_url": "https://open-earth-map.org/attribution.html",
+    "downloaded": "2026-12-03",
+    "input_crs": "EPSG:4326",
+    "analysis_crs": "EPSG:32750",
+    "training_split": "5 citra train resmi",
+    "test_split": "2 citra validation resmi; seluruh tapak terpisah dari citra train",
+    "tiles": [
+      {
+        "tile": "palu_2.tif",
+        "id": 1850,
+        "split": "train",
+        "sha256": {
+          "rgb": "098789be83942d0a17b45cdc52bfc5bd0ba960c42615000b6bff0f9e145a050a",
+          "label": "f940313950942cf1b5dd8ef67f500742cddda7ad0a201ee4be8e7322b07d13d9"
+        },
+        "xbd_original": "palu-tsunami_00000004_pre_disaster.png"
+      },
+      {
+        "tile": "palu_3.tif",
+        "id": 1860,
+        "split": "train",
+        "sha256": {
+          "rgb": "87754b1703a10d1765fcefb2abe9e7ce15ce5bd1e8aec3fa6fb969192729024a",
+          "label": "0eb3c3959085095367d17f50f7bbcfbf363089ffe52142deb4646b36ada4d0cd"
+        },
+        "xbd_original": "palu-tsunami_00000005_pre_disaster.png"
+      },
+      {
+        "tile": "palu_10.tif",
+        "id": 1845,
+        "split": "train",
+        "sha256": {
+          "rgb": "b29e09ba8efc8e671c9b2d03ff2ba20734a562d9583e4234fa54abd497841de5",
+          "label": "1b90ec3d2c0e8e99fc01776971db121cf9343d4faf1061a9763d3f2f7161cb87"
+        },
+        "xbd_original": "palu-tsunami_00000024_pre_disaster.png"
+      },
+      {
+        "tile": "palu_14.tif",
+        "id": 1847,
+        "split": "train",
+        "sha256": {
+          "rgb": "be60214e78d068a11f533a5329fe41b8bbe55d36952e685158ac563dfc9c0d75",
+          "label": "3750a09a2be8d01d4bcf94ceec12a7bbb12ff97227135383980a77591a2d1386"
+        },
+        "xbd_original": "palu-tsunami_00000045_pre_disaster.png"
+      },
+      {
+        "tile": "palu_16.tif",
+        "id": 1848,
+        "split": "train",
+        "sha256": {
+          "rgb": "4052dd1c909d0abcf6da12f29c7028f39673a21904f94f628567c78ec96cdeb9",
+          "label": "27bb64ebb3a55c7b6f5756b96e70d588b1d75120bfac7536daf7e5788a0c5e45"
+        },
+        "xbd_original": "palu-tsunami_00000056_pre_disaster.png"
+      },
+      {
+        "tile": "palu_12.tif",
+        "id": 3308,
+        "split": "validation",
+        "sha256": {
+          "rgb": "2335f1198b3e2de56d82367c8509c5cdf0149e74ad7070791d6629da486a691c",
+          "label": "c4145d0ac9bf236c5fb3c21fa3fdaef40240e3ffa68963889121355c8c2aa4e1"
+        },
+        "xbd_original": "palu-tsunami_00000037_pre_disaster.png"
+      },
+      {
+        "tile": "palu_17.tif",
+        "id": 3309,
+        "split": "validation",
+        "sha256": {
+          "rgb": "6cf4d39c7daef957b142d868749fd4372bba4f4241e2795b633c1a373d68b044",
+          "label": "7b8c04b187ad08bd31ad3a29d7fa860d07cfb1013f21adcb5901fdab1ed6c238"
+        },
+        "xbd_original": "palu-tsunami_00000058_pre_disaster.png"
+      }
+    ]
+  },
+  "train_tiles": [
+    "palu_2.tif",
+    "palu_3.tif",
+    "palu_10.tif",
+    "palu_14.tif",
+    "palu_16.tif"
+  ],
+  "test_tiles": [
+    "palu_12.tif",
+    "palu_17.tif"
+  ],
+  "training_pixels": 90000,
+  "training_counts": {
+    "1": 30000,
+    "2": 30000,
+    "3": 30000
+  },
+  "parameters": {
+    "n_estimators": 80,
+    "max_depth": 20,
+    "min_samples_leaf": 3,
+    "max_features": 0.7,
+    "n_jobs": 4,
+    "random_state": 1314
+  },
+  "seed": 1314,
+  "classes": {
+    "1": "Bangunan",
+    "2": "Vegetasi",
+    "3": "Lahan lainnya"
+  },
+  "classifier_metrics": {
+    "n": 100,
+    "matrix": [
+      [
+        35,
+        0,
+        5
+      ],
+      [
+        1,
+        25,
+        4
+      ],
+      [
+        4,
+        13,
+        13
+      ]
+    ],
+    "correct": 73,
+    "oa": 0.73,
+    "pe": 0.34,
+    "kappa": 0.5909090909090909,
+    "per_class": [
+      {
+        "code": 1,
+        "name": "Bangunan",
+        "n_reference": 40,
+        "n_predicted": 40,
+        "pa": 0.875,
+        "ua": 0.875
+      },
+      {
+        "code": 2,
+        "name": "Vegetasi",
+        "n_reference": 30,
+        "n_predicted": 38,
+        "pa": 0.8333333333333334,
+        "ua": 0.6578947368421053
+      },
+      {
+        "code": 3,
+        "name": "Lahan lainnya",
+        "n_reference": 30,
+        "n_predicted": 22,
+        "pa": 0.43333333333333335,
+        "ua": 0.5909090909090909
+      }
+    ]
+  },
+  "position_metrics": {
+    "n": 50,
+    "rmse_x_m": 3.897932796394061,
+    "rmse_y_m": 3.092793887617982,
+    "rmse_2d_m": 4.975867172311936,
+    "ce90_m": 7.550878433983364,
+    "p90_empiris_m": 8.099855650173584,
+    "sum_dx2": 759.6940042602212,
+    "sum_dy2": 478.2687015643576,
+    "bias_x_m": -0.2711289166472852,
+    "bias_y_m": -0.23430651474744082,
+    "sd_x_m": 3.8884918922073237,
+    "sd_y_m": 3.0839057197706383,
+    "corr_xy": -0.16773066587119867,
+    "maximum_m": 20.193845176423576,
+    "moran_i_radial": -0.09486083477917283,
+    "moran_p_permutation": 0.327,
+    "moran_permutations": 999
+  },
+  "reference_polygons": 728,
+  "predicted_polygons": 1526,
+  "reference_buildings": 383,
+  "matched_buildings": 191,
+  "match_iou_threshold": 0.25,
+  "min_polygon_area_m2": 4,
+  "reference_class_counts": {
+    "1": 383,
+    "2": 174,
+    "3": 171
+  },
+  "proposed_scale": 2500,
+  "proposed_tolerance_m": 1.25,
+  "classification_quotas": {
+    "Bangunan": 40,
+    "Vegetasi": 30,
+    "Lahan lainnya": 30
+  }
+}
