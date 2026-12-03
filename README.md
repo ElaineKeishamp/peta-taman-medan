@@ -154,3 +154,13 @@ Pemeriksaan integrasi menu Peta dan Evaluasi Data:
 - PASS — Purpose-Gate: warna mengikuti kelas spasial, garis dan jarak memisahkan kontrol peta dari hasil hitung, tanpa dekorasi tambahan. Palet dan kontras mempertahankan hasil pemeriksaan sebelumnya.
 - PASS — Liveliness: ENERGY 1 / RHYTHM 2 / MOTION 1; poligon dan citra Palu menjadi fokus, warna kelas konsisten pada peta serta tabel.
 - PASS — Craftsmanship: sumber data tunggal, pencarian dan ekspor menyaring data yang sama, hasil evaluasi berasal dari sampel tetap dan tidak berubah akibat filter tampilan.
+
+Pembaruan tampilan peta:
+
+- Peta langsung berada di bawah header; kontrol berada di panel samping. Pada ponsel, peta tampil sebelum panel.
+- Tanggal analisis dan paragraf pembuka dihapus dari halaman. Judul cukup “Tutupan Lahan Palu”.
+- Poligon memakai isi transparan 18% agar citra tetap terbaca. Peta dasar OpenStreetMap hanya sebagai konteks, bukan sumber perhitungan evaluasi; atribusi tetap ditampilkan.
+- PASS Hard Gate — ukuran desktop 1280×720: peta 980×625 px, halaman tepat 720 px tanpa luapan; ponsel 375×812: peta tinggi 702 px, lebar halaman 360 px; tablet 768 px tanpa luapan.
+- PASS Purpose-Gate — peta menjadi area utama; panel memuat kontrol tanpa paragraf pengantar, warna tetap menunjukkan kelas.
+- PASS Liveliness — ENERGY 1 / RHYTHM 2 / MOTION 1; citra Palu dan batas objek menjadi fokus, judul ringkas di header.
+- PASS Craftsmanship — pergantian citra, filter, pencarian, semua lapisan, navigasi evaluasi/dokumen dan hitung ulang diperiksa melalui browser. Tidak ada error/warning konsol; hasil hitung tetap sesuai Python.
