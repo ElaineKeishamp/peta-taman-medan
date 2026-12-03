@@ -38,6 +38,106 @@ def write_csv(path, records):
         writer.writerows(records)
 
 
+def quality_audit(result, references, predictions, scenes):
+    """Audit atribut dan cakupan poligon asli, sebelum penyederhanaan tampilan."""
+    completeness = []
+    for layer_name, records, fields in [
+        ('Referensi', references, ['id', 'tile', 'category', 'area_m2']),
+        ('Hasil model', predictions, ['id', 'tile', 'category', 'area_m2']),
+        ('Sampel klasifikasi', result['classification_samples'],
+         ['sampel', 'citra', 'id_referensi', 'kelas_referensi', 'kelas_hasil', 'luas_m2', 'lon', 'lat']),
+        ('Sampel posisi', result['position_samples'],
+         ['sampel', 'citra', 'id_referensi', 'id_hasil', 'x_referensi_m', 'y_referensi_m', 'x_hasil_m', 'y_hasil_m'])
+    ]:
+        for field in fields:
+            def present(value):
+                return value is not None and value != '' and not (
+                    isinstance(value, (float, np.floating)) and not np.isfinite(value))
+            filled = sum(present(r.get(field)) for r in records)
+            completeness.append(dict(dataset=layer_name, field=field, total=len(records),
+                                     filled=filled, missing=len(records)-filled,
+                                     ratio=filled/len(records)))
+    topology, issues, issue_features = [], [], []
+    def polygon_parts(geom):
+        if geom.is_empty:
+            return []
+        if geom.geom_type == 'Polygon':
+            return [geom]
+        return [p for g in getattr(geom, 'geoms', []) for p in polygon_parts(g)]
+    def add_issue(layer_name, tile, kind, geom, related=''):
+        for part in polygon_parts(geom):
+            if part.area <= .01:
+                continue
+            issue_id = 'T'+str(len(issues)+1).zfill(5)
+            row = dict(id=issue_id, dataset=layer_name, citra=tile, jenis=kind,
+                       luas_m2=float(part.area), objek=related)
+            issues.append(row)
+            issue_features.append(dict(type='Feature', properties=row,
+                geometry=mapping(shapely.transform(part, WGS.transform, interleaved=False))))
+    for scene in scenes:
+        tile = scene['tile']
+        # Domain adalah semua piksel berlabel, bukan seluruh persegi citra/nodata.
+        for layer_name, raster, kept in [
+            ('Referensi', scene['label'], references),
+            ('Hasil model', scene['prediction'], predictions)
+        ]:
+            raw, invalid_before = [], 0
+            for geom, value in shapes(raster, mask=raster > 0,
+                                      transform=scene['transform'], connectivity=4):
+                g = shapely.transform(shape(geom), UTM.transform, interleaved=False)
+                invalid_before += int(not g.is_valid)
+                raw.append(shapely.make_valid(g) if not g.is_valid else g)
+            selected = [r for r in kept if r['tile'] == tile]
+            geoms = [r['utm'] for r in selected]
+            domain = shapely.union_all(raw)
+            coverage = shapely.union_all(geoms)
+            gaps = domain.difference(coverage)
+            gap_parts = [g for g in polygon_parts(gaps) if g.area > .01]
+            small = [g for g in raw if g.area < 4]
+            for g in gap_parts:
+                add_issue(layer_name, tile, 'gap', g)
+            for g in small:
+                add_issue(layer_name, tile, 'kandidat_sliver_dikeluarkan', g)
+            tree = STRtree(geoms)
+            overlap_parts = []
+            for i, g in enumerate(geoms):
+                for j in tree.query(g, predicate='intersects'):
+                    if int(j) <= i:
+                        continue
+                    intersection = g.intersection(geoms[int(j)])
+                    parts = [p for p in polygon_parts(intersection) if p.area > .01]
+                    if parts:
+                        overlap_parts.extend(parts)
+                        add_issue(layer_name, tile, 'overlap', intersection,
+                                  selected[i]['id']+' / '+selected[int(j)]['id'])
+            ids = [r['id'] for r in selected]
+            topology.append(dict(dataset=layer_name, citra=tile, polygons=len(geoms),
+                invalid_before_repair=invalid_before,
+                invalid_after_repair=sum(not g.is_valid for g in geoms),
+                duplicate_ids=len(ids)-len(set(ids)),
+                duplicate_geometries=len(geoms)-len({shapely.to_wkb(shapely.normalize(g)) for g in geoms}),
+                domain_m2=float(domain.area), coverage_m2=float(coverage.area),
+                coverage_ratio=float(coverage.intersection(domain).area/domain.area),
+                overlap_count=len(overlap_parts), overlap_m2=float(sum(g.area for g in overlap_parts)),
+                gap_count=len(gap_parts), gap_m2=float(sum(g.area for g in gap_parts)),
+                excluded_sliver_candidates=len(small), excluded_sliver_m2=float(sum(g.area for g in small)),
+                retained_sliver_candidates=sum(g.area < 4 for g in geoms),
+                known_pixels=int(np.sum(raster > 0)), nodata_pixels=int(np.sum(raster == 0))))
+    return dict(
+        completeness=completeness, topology=topology,
+        required_attributes_total=sum(r['total'] for r in completeness),
+        required_attributes_filled=sum(r['filled'] for r in completeness),
+        attribute_completeness=sum(r['filled'] for r in completeness)/sum(r['total'] for r in completeness),
+        thresholds=dict(min_polygon_m2=4, numerical_area_tolerance_m2=.01,
+                        completeness_ratio=1, overlap_count=0, invalid_geometry_count=0,
+                        duplicate_id_count=0, gap_m2=0),
+        note='Audit geometri asli dalam EPSG:32750. Gap dihitung di dalam domain piksel berlabel. '
+             'Kandidat sliver didefinisikan sebagai komponen raster <4 m², bukan bukti bahwa '
+             'semua objek kecil salah. Gap dan kandidat sliver dapat menunjuk area yang sama; '
+             'keduanya tidak dijumlahkan. Nodata dikecualikan. Fragmen <=0,01 m² diabaikan sebagai toleransi numerik.',
+        issues=issues, issue_layer=dict(type='FeatureCollection', features=issue_features))
+
+
 def recode(label):
     out = np.zeros(label.shape, dtype=np.uint8)
     out[label == 8] = 1
@@ -279,6 +379,14 @@ def evaluate(output):
                   reference_layer=layer(references), predicted_layer=layer(predictions),
                   scenes=[dict(id=s['tile'], image=s['tile'].replace('.tif','.jpg'),
                                bounds=list(s['bounds'])) for s in testing])
+    audit = quality_audit(result, references, predictions, testing)
+    result['topology_layer'] = audit.pop('issue_layer')
+    audit.pop('issues')
+    summary['quality_audit'] = audit
+    write_csv(output/'kelengkapan-atribut.csv', audit['completeness'])
+    write_csv(output/'audit-topologi.csv', audit['topology'])
+    (output/'temuan-topologi.geojson').write_text(
+        json.dumps(result['topology_layer'], ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     (output/'hasil-palu.js').write_text('window.PALU_DATA = '+json.dumps(result,ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf-8')
     write_csv(output/'uji-klasifikasi.csv', samples)
     write_csv(output/'uji-posisi.csv', positions)
@@ -402,12 +510,54 @@ def report_flow(result):
          'Hasil ini tidak membuktikan semua kesalahan sepenuhnya acak.'))
 
     add('', 'pagebreak')
-    add('4. Evaluasi dan Perbaikan', 'heading')
+    add('4. Kelengkapan Atribut dan Topologi', 'heading')
+    audit = s['quality_audit']
+    add('Kelengkapan atribut dihitung sebagai jumlah isian wajib yang terisi dibagi '
+        'seluruh isian wajib. Nilai kosong dan angka tidak berhingga dianggap tidak terisi. '
+        'Targetnya 100%. Kelengkapan ini tidak berarti seluruh objek kota sudah terpetakan.')
+    grouped = {}
+    for row in audit['completeness']:
+        g = grouped.setdefault(row['dataset'], [row['total'], 0, 0])
+        g[1] += row['filled']; g[2] += row['total']
+    tab(['Data', 'Objek', 'Isian terisi / wajib', 'Rasio'],
+        [[name, g[0], str(g[1])+' / '+str(g[2]), pct(g[1]/g[2])] for name,g in grouped.items()],
+        [.31,.14,.33,.22])
+    add('4.1 Pemeriksaan poligon', 'subheading')
+    totals = {}
+    for name in ['Referensi', 'Hasil model']:
+        rows = [r for r in audit['topology'] if r['dataset']==name]
+        totals[name] = {key:sum(r[key] for r in rows) for key in [
+            'polygons','invalid_after_repair','overlap_count','gap_count','gap_m2',
+            'excluded_sliver_candidates','retained_sliver_candidates','duplicate_ids','domain_m2','coverage_m2']}
+    tab(['Pemeriksaan', 'Referensi', 'Hasil model'], [
+        ['Poligon diperiksa']+[totals[n]['polygons'] for n in totals],
+        ['Geometri tidak valid']+[totals[n]['invalid_after_repair'] for n in totals],
+        ['ID berulang']+[totals[n]['duplicate_ids'] for n in totals],
+        ['Overlap di atas 0,01 m²']+[totals[n]['overlap_count'] for n in totals],
+        ['Jumlah gap']+[totals[n]['gap_count'] for n in totals],
+        ['Luas gap (m²)']+[fmt(totals[n]['gap_m2']) for n in totals],
+        ['Kandidat sliver dikeluarkan']+[totals[n]['excluded_sliver_candidates'] for n in totals],
+        ['Kandidat sliver tersisa']+[totals[n]['retained_sliver_candidates'] for n in totals],
+    ], [.5,.25,.25])
+    add('Gap adalah area berlabel yang tidak lagi tertutup poligon setelah komponen '
+        'kecil disaring. Kandidat sliver ditetapkan sebagai komponen raster di bawah '
+        '4 m²; objek kecil tersebut belum tentu salah. Satu area dapat tercatat '
+        'sebagai gap dan kandidat sliver, sehingga jumlahnya tidak dijumlahkan. '
+        'Area tanpa label tidak dimasukkan. Fragmen paling luas 0,01 m² diabaikan '
+        'sebagai toleransi hitungan geometri.')
+    add('Target overlap, gap, geometri tidak valid, dan ID berulang adalah nol. '
+        'Gap akibat penyaringan perlu diperbaiki pada produk poligon akhir, misalnya '
+        'dengan mempertahankan komponen kecil atau menggabungkannya ke tetangga '
+        'yang sesuai setelah diperiksa. Pengujian ini tidak mengubah sampel '
+        'klasifikasi dan posisi yang telah dihitung.')
+
+    add('', 'pagebreak')
+    add('5. Evaluasi dan Perbaikan', 'heading')
     tab(['Aspek kualitas', 'Temuan dan tindakan'], [
         ['Akurasi', 'OA 73%, Kappa 0,5909, RMSE 2D 4,98 m, dan CE90 7,55 m. Model perlu diperbaiki.'],
         ['Presisi', 'Sebaran residual X dan Y masih beberapa meter. Pengukuran GPS berulang tidak dilakukan.'],
-        ['Kelengkapan', '100 poligon dan 50 pasangan titik memiliki kelas/koordinat lengkap. Posisi hanya dinilai pada pasangan yang lolos pencocokan.'],
-        ['Konsistensi', 'Semua sampel memakai tiga kelas yang sama. CRS perhitungan posisi seragam dalam meter.'],
+        ['Kelengkapan', 'Rasio isian wajib '+pct(audit['attribute_completeness'])+'. Cakupan objek kota tidak dinilai; posisi hanya pada pasangan yang lolos pencocokan.'],
+        ['Konsistensi', 'Kelas dan CRS seragam. Jumlah gap serta overlap diperiksa pada seluruh poligon asli; lihat bagian 4.'],
         ['Validitas', 'Nilai kelas dan struktur poligon diperiksa. Poligon di bawah 4 m² tidak menjadi sampel agar fragmen kecil tidak mendominasi.'],
         ['Ketepatan waktu', 'Dataset historis, bukan kondisi Palu saat ini. Cocok untuk evaluasi metode pemetaan.'],
         ['Keunikan', 'ID sampel tidak berulang dan pasangan posisi satu-ke-satu.'],
@@ -416,7 +566,7 @@ def report_flow(result):
         'menambah variasi data latihan dan ciri citra yang sesuai. Bentuk bangunan '
         'yang menyatu atau terpecah juga perlu diperbaiki. Setelah perbaikan model, '
         'uji kembali pada data uji baru agar penilaian tidak mengikuti data yang sudah dilihat.')
-    add('5. Kesimpulan', 'heading')
+    add('6. Kesimpulan', 'heading')
     add('Seluruh metrik yang diminta telah dihitung dari data nyata: OA, PA, UA, '
         'Kappa, RMSE, dan CE90. Model dasar belum mencapai target kualitas. '
         'Kesalahan klasifikasi terbesar terjadi pada lahan lainnya, sedangkan '
@@ -428,7 +578,8 @@ def report_flow(result):
         'lisensi CC BY-NC-SA 4.0. Citra RGB: salinan ISP Universitat de Valencia '
         'di Hugging Face, openearthmap-taco.')
     add('Bukti lengkap tersedia pada uji-klasifikasi.csv (100 baris), '
-        'uji-posisi.csv (50 baris), data-palu.zip, dan analisis.py. '
+        'uji-posisi.csv (50 baris), kelengkapan-atribut.csv, audit-topologi.csv, '
+        'temuan-topologi.geojson, data-palu.zip, dan analisis.py. '
         'Website menampilkan citra, label referensi, hasil model, poligon salah '
         'klasifikasi, dan garis selisih posisi agar setiap hasil dapat ditelusuri.')
     return flow
@@ -537,7 +688,7 @@ def make_reports(result, output):
     text=OxmlElement('w:t');text.text='1';r.append(text);field.append(r);footer._p.append(field)
     document.core_properties.title='Evaluasi Kualitas Pemetaan Tutupan Lahan Palu'
     document.core_properties.author='ElaineKeishamp'
-    document.save(output/'laporan-evaluasi.docx')
+    document.save(output/'laporan-evaluasi-lengkap.docx')
 
 
 if __name__ == '__main__':

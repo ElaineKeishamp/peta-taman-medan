@@ -31,7 +31,7 @@ header{position:sticky;top:0}html{scroll-padding-top:72px}
 <main id="isi" class="shell">
 <div id="load-error" role="status">Memuat data pengujian. Jika pesan ini tetap tampil, pastikan hasil-palu.js berada dalam folder yang sama.</div>
 <noscript><p>Aktifkan JavaScript untuk membuka peta dan tabel interaktif. Laporan serta CSV dapat diunduh melalui tautan di halaman ini.</p></noscript>
-<div id="evaluasi" hidden><h2>Evaluasi Data</h2><p class="small">100 poligon klasifikasi · 50 pasangan posisi · Referensi OpenEarthMap</p><div class="source-links"><a href="#hasil">Perhitungan</a><a href="#sampel">Sampel</a><a href="#metode">Metode</a></div></div>
+<div id="evaluasi" hidden><h2>Evaluasi Data</h2><p class="small">100 poligon klasifikasi · 50 pasangan posisi · Referensi OpenEarthMap</p><div class="source-links"><a href="#hasil">Perhitungan</a><a href="#kualitas">Atribut &amp; Topologi</a><a href="#sampel">Sampel</a><a href="#metode">Metode</a></div></div>
 <div class="metrics" aria-label="Metrik hasil pengujian"><div class="metric"><strong id="oa">…</strong><span>Overall Accuracy</span></div><div class="metric"><strong id="kappa">…</strong><span>Kappa</span></div><div class="metric"><strong id="rmse">…</strong><span>RMSE 2D</span></div><div class="metric"><strong id="ce90">…</strong><span>CE90 rumus materi</span></div></div>
 <p class="warning" id="verdict">Hasil perhitungan dan interpretasi sedang dimuat.</p>
 <section id="peta" class="section" aria-label="Peta tutupan lahan">
@@ -41,12 +41,20 @@ header{position:sticky;top:0}html{scroll-padding-top:72px}
 <section><label for="scene">Citra</label><select id="scene"><option value="palu_12.tif">Palu 12</option><option value="palu_17.tif">Palu 17</option></select><button id="fit-map" type="button" style="margin-top:8px">Lihat seluruh citra</button></section>
 <section><div class="toolbar"><div><label for="object-class">Kelas</label><select id="object-class"><option value="all">Semua kelas</option><option value="1">Bangunan</option><option value="2">Vegetasi</option><option value="3">Lahan lainnya</option></select></div><div><label for="object-query">ID objek</label><input id="object-query" type="search" placeholder="palu_12-0001" autocomplete="off"></div><div><button id="download-spatial" type="button">Unduh GeoJSON</button></div></div><p id="object-status" class="small" role="status"></p><div id="object-results" class="object-results"></div></section>
 <section><h3>Lapisan</h3><label class="layer"><input id="layer-rgb" type="checkbox" checked>Citra satelit</label><label class="layer"><input id="layer-reference" type="checkbox">Referensi manual</label><label class="layer"><input id="layer-prediction" type="checkbox">Hasil model</label><label class="layer"><input id="layer-samples" type="checkbox">Sampel klasifikasi</label><label class="layer"><input id="layer-position" type="checkbox">Titik uji posisi</label><label for="map-filter" style="margin-top:10px">Status sampel</label><select id="map-filter"><option value="all">Semua sampel</option><option value="wrong">Salah klasifikasi</option><option value="correct">Benar</option></select><p id="map-status" role="status"></p></section>
+<section><h3>Audit poligon</h3><label class="layer"><input id="layer-topology" type="checkbox">Gap dan kandidat sliver</label><label for="topology-dataset">Data audit</label><select id="topology-dataset"><option>Hasil model</option><option>Referensi</option></select><p class="small">Merah: gap/overlap. Jingga: kandidat sliver.</p></section>
 <section><h3>Keterangan</h3><div class="legend"><span><i class="key" style="background:#974611" aria-hidden="true"></i>Bangunan</span><span><i class="key" style="background:#245b3b" aria-hidden="true"></i>Vegetasi</span><span><i class="key" style="background:#52677b" aria-hidden="true"></i>Lahan lainnya</span></div><p class="small">Garis putus-putus: salah klasifikasi.<br>Titik hijau: referensi. Cokelat: hasil.</p></section>
 <section><div class="dataset-strip" aria-label="Ringkasan data spasial"><span><strong id="total-prediction">…</strong> hasil model</span><span><strong id="total-reference">…</strong> referensi</span><span>2 citra uji</span></div><p class="small">OpenEarthMap · Citra historis</p></section>
 </aside>
 <div class="mapwrap"><div id="map" role="region" aria-label="Peta tutupan lahan Palu"></div><div class="mapnote">Citra xBD/Maxar · Anotasi OpenEarthMap · RGB ISP Universitat de Valencia · CC BY-NC-SA 4.0</div></div>
 </div>
 </section>
+<section id="kualitas" class="section" hidden><h2>Kelengkapan Atribut &amp; Topologi</h2>
+<p id="quality-summary"></p><h3>Isian atribut wajib</h3><div class="tablewrap"><table><thead><tr><th>Data</th><th>Objek</th><th>Isian terisi / wajib</th><th>Rasio</th></tr></thead><tbody id="completeness-rows"></tbody></table></div>
+<p class="small">Rasio = isian wajib terisi ÷ seluruh isian wajib. Target 100%. Nilai kosong dan angka tidak berhingga dianggap tidak terisi. Ini kelengkapan atribut, bukan persentase objek kota yang terpetakan.</p>
+<h3>Poligon asli sebelum penyederhanaan tampilan</h3><div class="tablewrap" tabindex="0" aria-label="Hasil audit topologi"><table><thead><tr><th>Data / citra</th><th>Poligon</th><th>Tidak valid</th><th>Overlap</th><th>Gap</th><th>Luas gap (m²)</th><th>Kandidat sliver dikeluarkan</th></tr></thead><tbody id="topology-rows"></tbody></table></div>
+<p class="small">Target gap, overlap, geometri tidak valid, dan ID berulang: nol. Klik data/citra untuk melihat temuan terbesar di peta.</p><p id="topology-interpretation"></p>
+<details><summary>Aturan audit</summary><p id="topology-method"></p><p>Gap dan kandidat sliver dapat menunjuk area yang sama, sehingga keduanya tidak dijumlahkan. Kandidat sliver berarti komponen kecil yang perlu diperiksa; ukuran kecil saja tidak membuktikan kesalahan. Gap akibat penyaringan perlu diperbaiki dengan mempertahankan komponen atau menggabungkannya ke tetangga yang sesuai setelah pemeriksaan.</p><p id="topology-integrity"></p></details>
+<div class="actions"><a class="download" href="kelengkapan-atribut.csv" download>Rincian atribut CSV</a><a class="download" href="audit-topologi.csv" download>Audit topologi CSV</a><a class="download" href="temuan-topologi.geojson" download>Lokasi temuan GeoJSON</a></div></section>
 <section id="hasil" class="section"><div class="sectionline"><h2>Perhitungan</h2><button id="recalculate" type="button">Hitung ulang</button></div><p id="calc-status" class="small" role="status"></p>
 <div class="columns"><div><h3>Matriks konfusi 100 poligon</h3><p class="small">Baris = kelas referensi. Kolom = kelas hasil model. Nilai diagonal adalah klasifikasi yang benar.</p><div class="tablewrap" tabindex="0" aria-label="Matriks konfusi"><table class="matrix"><thead><tr><th scope="col">Referensi / hasil</th><th scope="col">Bangunan</th><th scope="col">Vegetasi</th><th scope="col">Lainnya</th><th scope="col">Jumlah</th></tr></thead><tbody id="matrix"></tbody></table></div><div id="class-formula" class="formula"></div><h3 style="margin-top:20px">Ketepatan tiap kelas</h3><div class="tablewrap"><table><thead><tr><th scope="col">Kelas</th><th scope="col">PA</th><th scope="col">UA</th></tr></thead><tbody id="class-accuracy"></tbody></table></div><p class="small">PA = diagonal ÷ jumlah baris; UA = diagonal ÷ jumlah kolom. Sampel berstrata terdiri dari 40 bangunan, 30 vegetasi, dan 30 lahan lainnya. OA ini menggambarkan sampel, bukan persentase luas kota.</p><div id="pa-chart" role="group" aria-label="Grafik Producer Accuracy per kelas"></div></div>
 <div><h3>Akurasi posisi 50 pusat bangunan</h3><div class="tablewrap"><table><thead><tr><th scope="col">Metrik</th><th scope="col">Hasil</th></tr></thead><tbody id="position-metrics"></tbody></table></div><div id="position-formula" class="formula"></div><p class="small" style="margin-top:12px">Koordinat hitung: EPSG:32750 (WGS84 / UTM zona 50 Selatan), meter. dx = X hasil − X referensi; dy = Y hasil − Y referensi.</p><div class="svgbox"><svg id="scatter" viewBox="0 0 460 320" role="img" aria-label="Diagram residual dx dan dy dalam meter"></svg></div><p class="small">Titik jauh dari pusat sumbu menunjukkan selisih posisi yang lebih besar. Bias rata-rata yang kecil tidak berarti seluruh error kecil.</p></div></div>
@@ -55,7 +63,7 @@ header{position:sticky;top:0}html{scroll-padding-top:72px}
 <section id="sampel" class="section"><div class="sectionline"><div><h2>Bukti yang dapat diperiksa ulang</h2><p>Pilih jenis pengujian, cari ID sampel, lalu klik ID untuk melihatnya pada peta.</p></div><div class="actions"><a class="download" href="uji-klasifikasi.csv" download>100 poligon (CSV)</a><a class="download" href="uji-posisi.csv" download>50 titik (CSV)</a></div></div><div class="toolbar"><div><label for="sample-type">Jenis pengujian</label><select id="sample-type"><option value="classification">Klasifikasi</option><option value="position">Posisi</option></select></div><div><label for="sample-query">Cari ID sampel atau kelas</label><input id="sample-query" type="search" placeholder="Contoh: K001, P001, atau vegetasi"></div><div><label for="sample-filter">Status klasifikasi</label><select id="sample-filter"><option value="all">Semua</option><option value="wrong">Salah</option><option value="correct">Benar</option></select></div></div><div class="tablewrap" tabindex="0" aria-label="Tabel bukti sampel yang dapat digulir"><table class="samples"><thead id="sample-head"></thead><tbody id="sample-rows"></tbody></table></div><div class="pager"><span id="sample-count" class="small" role="status"></span><div><button id="prev" type="button">Sebelumnya</button><button id="next" type="button">Berikutnya</button></div></div></section>
 <section id="metode" class="section"><h2>Data dan cara pengerjaan</h2><div class="columns"><div><h3>Latihan terpisah dari pengujian</h3><p>Model Random Forest dilatih memakai 90.000 piksel dari Palu 2, 3, 10, 14, dan 16. Pengujian memakai Palu 12 dan 17. Seluruh tapak citra latihan terpisah dari tapak citra uji. Parameter model dan pengacakan ditetapkan dengan seed 1314.</p><p>Label manual asli dikelompokkan menjadi tiga kelas. Vegetasi mencakup pohon, rumput, dan lahan pertanian. Lahan lainnya mencakup tanah terbuka, jalan, permukaan terbangun selain bangunan, dan air. Poligon minimal 4 m² dipakai untuk menghindari dominasi fragmen kecil.</p></div><div><h3>Pasangan titik dan keterbatasan</h3><p id="matching-note"></p><p>Ini studi dua cuplikan citra historis Palu, bukan inventaris seluruh kota atau kondisi terbaru. Model dasar menghasilkan kesalahan yang nyata; temuan tersebut menjadi dasar perbaikan. Poligon tampilan disederhanakan sedikit agar peta ringan; hitungan memakai geometri aslinya.</p></div></div><h3>Perbaikan yang disarankan</h3><p>Kesalahan terbesar adalah lahan lainnya yang dipetakan sebagai vegetasi. Tambahkan variasi data latihan dan perbaiki pembedaan ciri kedua kelas. Batas bangunan yang menyatu atau terpecah juga perlu diperbaiki. Setelah perbaikan, lakukan pengujian pada data uji baru.</p></section>
 <section id="dokumen" class="section"><h2>Laporan &amp; Data</h2>
-<div class="actions"><a class="download" href="laporan-evaluasi.pdf" download>Laporan PDF</a><a class="download" href="laporan-evaluasi.docx" download>Laporan Word</a><a class="download" href="uji-klasifikasi.csv" download>Sampel klasifikasi</a><a class="download" href="uji-posisi.csv" download>Sampel posisi</a><a class="download" href="ringkasan.json" download>Ringkasan JSON</a><a class="download" href="data-palu.zip" download>Data sumber ZIP</a></div>
+<div class="actions"><a class="download" href="laporan-evaluasi.pdf" download>Laporan PDF</a><a class="download" href="laporan-evaluasi-lengkap.docx" download>Laporan Word</a><a class="download" href="uji-klasifikasi.csv" download>Sampel klasifikasi</a><a class="download" href="uji-posisi.csv" download>Sampel posisi</a><a class="download" href="kelengkapan-atribut.csv" download>Kelengkapan atribut</a><a class="download" href="audit-topologi.csv" download>Audit topologi</a><a class="download" href="temuan-topologi.geojson" download>Temuan topologi</a><a class="download" href="ringkasan.json" download>Ringkasan JSON</a><a class="download" href="data-palu.zip" download>Data sumber ZIP</a></div>
 <h3 style="margin-top:28px">Sumber</h3><div class="source-links"><a href="https://zenodo.org/records/7223446">OpenEarthMap</a><a href="https://open-earth-map.org/overview_oem">Anotasi manual</a><a href="https://open-earth-map.org/attribution.html">Atribusi citra</a><a href="https://huggingface.co/datasets/isp-uv-es/openearthmap-taco">Citra RGB</a><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></div><p class="small" style="margin-top:20px"><a href="analisis.py">Kode analisis</a> · <a href="README.md">README</a></p></section>
 </main><footer><div class="shell"><p>Proyek SIG Web · Akun ElaineKeishamp · Dr. Syahriol Sitorus, M.IT</p><p>Citra xBD/Maxar dan anotasi OpenEarthMap. Penggunaan pendidikan nonkomersial; cantumkan atribusi dan lisensi.</p></div></footer>
 <script>
@@ -68,13 +76,13 @@ window.addEventListener('DOMContentLoaded',()=>{
  const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let map=null,groups={},sceneId='palu_12.tif',highlight=null,page=0;
  let evaluationView=false;
- const evaluationSections=[$('evaluasi'),document.querySelector('.metrics'),$('verdict'),$('hasil'),$('sampel'),$('metode')];
+ const evaluationSections=[$('evaluasi'),document.querySelector('.metrics'),$('verdict'),$('kualitas'),$('hasil'),$('sampel'),$('metode')];
  $('total-prediction').textContent=fmt(data.predicted_layer.features.length,0);
  $('total-reference').textContent=fmt(data.reference_layer.features.length,0);
  $('layer-prediction').checked=true;$('layer-samples').checked=false;
  function routeView(){
   const hash=location.hash.slice(1);
-  if(['evaluasi','hasil','sampel','metode'].includes(hash))evaluationView=true;
+  if(['evaluasi','hasil','kualitas','sampel','metode'].includes(hash))evaluationView=true;
   else if(hash==='peta'||hash===''||hash==='isi')evaluationView=false;
   if(hash==='dokumen')evaluationView=false;
   document.body.dataset.view=hash==='dokumen'?'documents':evaluationView?'evaluation':'map';
@@ -136,6 +144,31 @@ window.addEventListener('DOMContentLoaded',()=>{
   dx.forEach((v,i)=>{const dot=node('circle',{cx:px(v),cy:py(dy[i]),r:4,fill:'#245b3b',opacity:.8}),title=document.createElementNS(ns,'title');title.textContent=data.position_samples[i].sampel+': dx '+fmt(v)+', dy '+fmt(dy[i])+' m';dot.appendChild(title);});
  }
  function sceneBounds(s){return [[s.bounds[1],s.bounds[0]],[s.bounds[3],s.bounds[2]]];}
+ function renderQuality(){
+  const audit=data.summary.quality_audit;
+  if(!audit){$('quality-summary').textContent='Data audit belum tersedia. Muat ulang versi data terbaru.';return;}
+  $('quality-summary').textContent='Kelengkapan atribut '+fmt(100*audit.attribute_completeness)+'% · '+fmt(audit.required_attributes_filled,0)+' dari '+fmt(audit.required_attributes_total,0)+' isian wajib terisi.';
+  const grouped={};audit.completeness.forEach(r=>{const g=grouped[r.dataset]??={objects:r.total,filled:0,total:0};g.filled+=r.filled;g.total+=r.total;});
+  $('completeness-rows').innerHTML=Object.entries(grouped).map(([name,r])=>'<tr><td>'+esc(name)+'</td><td>'+r.objects+'</td><td>'+r.filled+' / '+r.total+'</td><td>'+fmt(100*r.filled/r.total)+'%</td></tr>').join('');
+  $('topology-rows').replaceChildren();
+  audit.topology.forEach(r=>{
+   const tr=document.createElement('tr'),td=document.createElement('td'),b=document.createElement('button');b.type='button';b.textContent=r.dataset+' · '+r.citra.replace('.tif','');
+   b.setAttribute('aria-label','Lihat audit '+r.dataset+' '+r.citra);
+   b.addEventListener('click',()=>{
+    if(!map)return;
+    sceneId=r.citra;$('scene').value=sceneId;$('topology-dataset').value=r.dataset;$('layer-topology').checked=true;refreshMap(true);
+    const candidates=data.topology_layer.features.filter(f=>f.properties.dataset===r.dataset&&f.properties.citra===sceneId&&f.properties.jenis==='gap').sort((a,b)=>b.properties.luas_m2-a.properties.luas_m2);
+    if(candidates.length){const f=candidates[0];highlight=L.geoJSON(f,{style:{color:'#a52b18',weight:4,fillOpacity:.35}}).addTo(map);map.fitBounds(highlight.getBounds(),{maxZoom:23,padding:[70,70],animate:false});highlight.bindPopup(topologyPopup(f.properties)).openPopup();}
+    $('peta').scrollIntoView({block:'start'});
+   });td.appendChild(b);tr.appendChild(td);
+   [r.polygons,r.invalid_after_repair,r.overlap_count,r.gap_count,fmt(r.gap_m2),r.excluded_sliver_candidates].forEach(value=>{const c=document.createElement('td');c.textContent=value;tr.appendChild(c);});$('topology-rows').appendChild(tr);
+  });
+  const sum=key=>audit.topology.reduce((a,r)=>a+r[key],0);
+  $('topology-interpretation').textContent=['Referensi','Hasil model'].map(name=>{const rows=audit.topology.filter(r=>r.dataset===name);return name+': '+rows.reduce((a,r)=>a+r.gap_count,0)+' gap, seluas '+fmt(rows.reduce((a,r)=>a+r.gap_m2,0))+' m².';}).join(' ')+' Penyaringan komponen kecil menyisakan celah pada produk poligon.';
+  $('topology-method').textContent=audit.note;
+  $('topology-integrity').textContent='ID berulang: '+sum('duplicate_ids')+'. Geometri duplikat: '+sum('duplicate_geometries')+'. Geometri tidak valid sebelum perbaikan: '+sum('invalid_before_repair')+'. Kandidat sliver di dalam produk tersaring: '+sum('retained_sliver_candidates')+'. Rincian per citra dan cakupan area tersedia dalam CSV.';
+ }
+ function topologyPopup(p){return '<h3>'+esc(p.id)+' · '+esc(p.dataset)+'</h3>'+esc(p.jenis.replaceAll('_',' '))+'<br>'+esc(p.citra)+'<br>Luas: '+fmt(p.luas_m2)+' m²';}
  function fitScene(){
   if(!map||!$('map').clientWidth||!$('map').clientHeight)return;
   const bounds=L.latLngBounds(sceneBounds(data.scenes.find(s=>s.id===sceneId)));
@@ -163,6 +196,7 @@ window.addEventListener('DOMContentLoaded',()=>{
    L.circleMarker([r.lat_referensi,r.lon_referensi],{radius:4,color:'#245b3b',fillColor:'#fff',fillOpacity:1,weight:2}).addTo(groups.position).bindPopup(popupPosition(r));
    L.circleMarker([r.lat_hasil,r.lon_hasil],{radius:3,color:'#813807',fillColor:'#813807',fillOpacity:1,weight:1}).addTo(groups.position).bindPopup(popupPosition(r));
   });
+  groups.topology=L.geoJSON((data.topology_layer?.features??[]).filter(f=>f.properties.citra===sceneId&&f.properties.dataset===$('topology-dataset').value),{style:f=>({color:f.properties.jenis==='kandidat_sliver_dikeluarkan'?'#9c4700':'#a52b18',weight:2,fillOpacity:.35}),onEachFeature:(f,l)=>l.bindPopup(topologyPopup(f.properties))});
   Object.entries(groups).forEach(([key,g])=>{if($('layer-'+key).checked)g.addTo(map);});
   if(fit)fitScene();
   $('map-status').textContent=$('layer-samples').checked?samples.length+' sampel ditampilkan':'';
@@ -205,7 +239,8 @@ window.addEventListener('DOMContentLoaded',()=>{
  }
  $('scene').addEventListener('change',()=>{sceneId=$('scene').value;refreshMap(true);});
  $('fit-map').addEventListener('click',()=>refreshMap(true));
- ['rgb','reference','prediction','samples','position'].forEach(key=>$('layer-'+key).addEventListener('change',()=>refreshMap()));
+ ['rgb','reference','prediction','samples','position','topology'].forEach(key=>$('layer-'+key).addEventListener('change',()=>refreshMap()));
+ $('topology-dataset').addEventListener('change',()=>refreshMap());
  $('map-filter').addEventListener('change',()=>refreshMap());
  $('object-class').addEventListener('change',()=>{refreshMap();renderObjects();});
  $('object-query').addEventListener('input',()=>{refreshMap();renderObjects();});
@@ -218,7 +253,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  $('recalculate').addEventListener('click',calculate);
  ['sample-type','sample-filter','sample-query'].forEach(id=>$(id).addEventListener(id==='sample-query'?'input':'change',()=>{page=0;renderSamples();}));
  $('prev').addEventListener('click',()=>{page--;renderSamples();});$('next').addEventListener('click',()=>{page++;renderSamples();});
- calculate();routeView();initMap();renderSamples();renderObjects();
+ calculate();renderQuality();routeView();initMap();renderSamples();renderObjects();
 });
 </script>
 </body>

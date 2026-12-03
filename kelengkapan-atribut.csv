@@ -1,0 +1,25 @@
+﻿dataset,field,total,filled,missing,ratio
+Referensi,id,728,728,0,1.0
+Referensi,tile,728,728,0,1.0
+Referensi,category,728,728,0,1.0
+Referensi,area_m2,728,728,0,1.0
+Hasil model,id,1526,1526,0,1.0
+Hasil model,tile,1526,1526,0,1.0
+Hasil model,category,1526,1526,0,1.0
+Hasil model,area_m2,1526,1526,0,1.0
+Sampel klasifikasi,sampel,100,100,0,1.0
+Sampel klasifikasi,citra,100,100,0,1.0
+Sampel klasifikasi,id_referensi,100,100,0,1.0
+Sampel klasifikasi,kelas_referensi,100,100,0,1.0
+Sampel klasifikasi,kelas_hasil,100,100,0,1.0
+Sampel klasifikasi,luas_m2,100,100,0,1.0
+Sampel klasifikasi,lon,100,100,0,1.0
+Sampel klasifikasi,lat,100,100,0,1.0
+Sampel posisi,sampel,50,50,0,1.0
+Sampel posisi,citra,50,50,0,1.0
+Sampel posisi,id_referensi,50,50,0,1.0
+Sampel posisi,id_hasil,50,50,0,1.0
+Sampel posisi,x_referensi_m,50,50,0,1.0
+Sampel posisi,y_referensi_m,50,50,0,1.0
+Sampel posisi,x_hasil_m,50,50,0,1.0
+Sampel posisi,y_hasil_m,50,50,0,1.0

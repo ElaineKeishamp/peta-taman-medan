@@ -1,6 +1,6 @@
 # Peta Tutupan Lahan Palu dan Evaluasi Data
 
-Proyek Tahap 2. Wilayah studi: **dua cuplikan citra Palu, Sulawesi Tengah, Indonesia**. Proyek memakai data baru OpenEarthMap dan hasil klasifikasi Random Forest. 
+Proyek Tahap 2 Materi 13–14, Dr. Syahriol Sitorus, M.IT. Wilayah studi: **dua cuplikan citra Palu, Sulawesi Tengah, Indonesia**. Proyek memakai data baru OpenEarthMap dan hasil klasifikasi Random Forest. Data taman Medan tidak digunakan dalam analisis ini.
 
 Seluruh metrik dihitung dari data nyata: **100 poligon klasifikasi dan 50 pasangan pusat bangunan**, bukan angka contoh atau koordinat yang sengaja digeser.
 
@@ -14,6 +14,11 @@ Tabel, perhitungan, dan citra sumber tersedia dalam folder proyek; pustaka Leafl
 
 Server lokal opsional: `python -m http.server 8000 --bind 127.0.0.1`, lalu buka [localhost:8000](http://127.0.0.1:8000/).
 
+- `laporan-evaluasi-lengkap.docx`: laporan Word terbaru yang dapat diedit, termasuk kelengkapan atribut dan topologi. Berkas `laporan-evaluasi.docx` adalah versi lama.
+- `laporan-evaluasi.pdf`: laporan PDF dengan isi yang sama.
+- Kedua laporan menggunakan Times New Roman: isi 12 pt, judul 14 pt bold, subjudul 13 pt bold.
+
+Atas permintaan pemilik, versi Palu dipublikasikan ke branch **main** untuk menggantikan judul, data spasial, dan isi website taman Medan. Versi sebelumnya tetap tersedia dalam riwayat Git; branch `codex/evaluasi-kualitas-data` menyimpan hasil tahap sebelumnya. URL repository tetap bernama `peta-taman-medan` agar alamat website yang sudah dibagikan tetap berlaku.
 
 ## Data sumber dan alasan pemilihan
 
@@ -23,6 +28,10 @@ RGB diperoleh dari [salinan OpenEarthMap oleh ISP Universitat de Valencia](https
 
 Arsip sumber hanya memuat tujuh citra dan tujuh label yang dipakai, sehingga tidak diperlukan unduhan seluruh dataset 9 GB. Tanggal pengunduhan/analisis 3 Desember 2026. Dataset bersifat historis; tidak diklaim menggambarkan keadaan Palu saat ini.
 
+| Penggunaan | Citra |
+|---|---|
+| Latihan resmi | palu_2, palu_3, palu_10, palu_14, palu_16 |
+| Validasi resmi untuk pengujian proyek | palu_12, palu_17 |
 
 Seluruh tapak latihan tidak bertumpang tindih dengan tapak pengujian. Anotasi kedua citra uji tidak digunakan melatih model. “Validasi resmi” adalah nama pembagian dataset; pada proyek ini fungsinya sebagai data uji terpisah. Parameter model tidak dituning terhadap hasil uji ini.
 
@@ -110,7 +119,7 @@ Times New Roman diambil dari `C:/Windows/Fonts`. Tidak diperlukan model `.pkl` a
 
 ## Berkas yang dikumpulkan
 
-Website (`index.html` dan berkas data/citranya), `laporan-evaluasi.pdf` atau `laporan-evaluasi.docx`, kedua CSV bukti pengujian, arsip sumber, `analisis.py`, dan README. Tautan repository menunjuk `main`. GitHub Pages yang menggunakan `main` akan menampilkan web Palu setelah publikasi selesai. Laporan dan perhitungan tetap memakai data Palu yang sama dengan peta utama.
+Website (`index.html` dan berkas data/citranya), `laporan-evaluasi.pdf` atau `laporan-evaluasi-lengkap.docx`, CSV bukti pengujian, arsip sumber, `analisis.py`, dan README. Tautan repository menunjuk `main`. Laporan dan perhitungan memakai data Palu yang sama dengan peta utama. Metadata kualitas lengkap tersimpan di `ringkasan.json`, bagian `quality_audit`.
 
 ## Atribusi dan lisensi
 
@@ -160,3 +169,51 @@ Koreksi peta setelah laporan error 403: permintaan tile OpenStreetMap dihapus. P
 
 - PASS Hard Gate — tidak ada elemen tile atau URL layanan tile; citra, poligon dan atribusi tetap tersedia dari berkas proyek.
 - PASS Craftsmanship — pada desktop 1920×1080, citra tampil sekitar 918 px pada area peta 985 px; sesudah zoom keluar dua kali tetap sekitar 799 px. Pada tampilan evaluasi, citra sekitar 565 px pada area 620 px. Pada ponsel 375 px, citra menyesuaikan lebar 325 px tanpa luapan. Pergantian menu dan ukuran layar serta hitung ulang diperiksa tanpa error konsol.
+
+## Audit kelengkapan atribut dan topologi
+
+Audit dihitung ulang dari poligon asli dalam EPSG:32750, sebelum geometri disederhanakan untuk web. Atribut wajib yang diperiksa disebutkan satu per satu dalam `kelengkapan-atribut.csv`: ID, citra, kelas, luas pada lapisan poligon; ID/pasangan, kelas atau koordinat pada sampel. Nilai kosong dan angka tidak berhingga dianggap hilang. Rasio keseluruhan **10.216/10.216 = 100%**; ini tidak menyatakan semua objek di Kota Palu sudah terpetakan.
+
+| Audit | Referensi | Hasil model |
+|---|---:|---:|
+| Poligon diperiksa | 728 | 1.526 |
+| Geometri tidak valid setelah perbaikan | 0 | 0 |
+| ID berulang / geometri duplikat | 0 / 0 | 0 / 0 |
+| Overlap lebih dari 0,01 m² | 0 | 0 |
+| Jumlah gap | 374 | 2.060 |
+| Luas gap | 370,49 m² | 2.475,95 m² |
+| Kandidat sliver yang disaring | 378 | 2.228 |
+| Kandidat sliver tersisa dalam produk tersaring | 0 | 0 |
+
+Domain audit adalah seluruh piksel berlabel pada masing-masing citra. Area nodata dikecualikan (Palu 12: 0 piksel; Palu 17: 3.251 piksel). Kandidat sliver didefinisikan secara operasional sebagai komponen raster berluas <4 m²; ukuran kecil belum membuktikan bahwa objek tersebut salah. Gap dihitung dari domain berlabel dikurangi gabungan poligon yang dipertahankan. Gap dan kandidat sliver dapat menunjuk area yang sama, jadi keduanya tidak dijumlahkan. Fragmen <=0,01 m² diabaikan sebagai toleransi numerik. Jumlah gap adalah jumlah komponen poligon, bukan jumlah piksel.
+
+Target isian wajib 100%; target gap, overlap, ID berulang dan geometri tidak valid nol. Atribut, overlap dan validitas memenuhi target yang dipilih, sedangkan gap belum. Celah disebabkan penyaringan komponen kecil, sehingga produk poligon belum cocok untuk analisis cakupan tanpa koreksi. Rekomendasi: pertahankan komponen kecil atau gabungkan ke tetangga yang sesuai setelah pemeriksaan, kemudian audit kembali. Sampel klasifikasi dan posisi tidak diubah untuk memperbaiki angka.
+
+Bukti: `audit-topologi.csv` memuat hasil per lapisan/citra beserta cakupan area; `temuan-topologi.geojson` memuat ID, jenis, luas, dan lokasi setiap temuan. Lapisan peta “Gap dan kandidat sliver” dapat dinyalakan; tombol data/citra pada tabel audit membuka gap terbesar. Metadata metode, toleransi, dan hasil tersedia pada `ringkasan.json` > `quality_audit`. Laporan final: **laporan-evaluasi-lengkap.docx** dan **laporan-evaluasi.pdf**, masing-masing 5 halaman. Berkas Word lama sedang terbuka saat pengerjaan, sehingga tidak ditimpa; gunakan berkas dengan nama “lengkap”.
+
+## Kesesuaian dengan 10 butir proyek pada HTML tugas
+
+| Butir tugas | Bukti dalam proyek |
+|---|---|
+| Kriteria dan toleransi kualitas | README dan laporan: OA 85%, Kappa 0,80, toleransi posisi contoh 1,25 m, atribut 100%, topologi nol; ambang audit juga tersimpan dalam metadata |
+| Sampling berstrata | 100 poligon (40/30/30), 50 pasangan posisi (25/25); seed dan metode dalam kode/laporan |
+| Referensi pembanding | Anotasi manual OpenEarthMap dan citra xBD/Maxar; sumber, lisensi, dan SHA-256 di arsip sumber |
+| RMSE dan CE90 | Per sumbu dan 2D, rumus dan perbandingan toleransi pada laporan/web/CSV |
+| OA, PA, UA, Kappa | Matriks konfusi, rumus dan hasil tiap kelas pada laporan/web |
+| Kelengkapan dan topologi | Rasio atribut, gap, overlap, kandidat sliver, validitas dan keunikan pada laporan/web/CSV/GeoJSON |
+| Pola error | Bias, simpangan baku, diagram residual, Moran I dan 999 permutasi |
+| Visualisasi | Tabel metrik, grafik PA dan residual, peta sampel salah serta garis error posisi dan lokasi temuan topologi |
+| Keterbatasan dan rekomendasi | Cakupan dua citra historis, sampling, posisi relatif terhadap anotasi, asumsi CE90, celah penyaringan; tindakan perbaikan di laporan/README/web |
+| Publikasi | Live demo GitHub Pages, laporan uji Word/PDF, README dan metadata kualitas di main |
+
+Kelengkapan tugas berarti seluruh pemeriksaan dilakukan dan bukti tersedia. Hasil model tetap memiliki kesalahan; proyek ini tidak mengklaim semua target ketelitian sudah lulus atau menyetarakan anotasi citra dengan titik kontrol GPS lapangan.
+
+Pemeriksaan akhir tambahan:
+
+- PASS perhitungan: kasus terkontrol mendeteksi atribut kosong, satu gap, satu kandidat sliver, overlap dan duplikasi yang sengaja disisipkan; nodata tidak dihitung sebagai gap.
+- PASS konsistensi: jumlah/luas gap GeoJSON sama dengan CSV dan metadata; OA, Kappa, RMSE, CE90 tetap sesuai perhitungan awal dari sampel yang sama.
+- PASS dokumen: PDF dan render Word masing-masing 5 halaman diperiksa visual, termasuk tabel audit; format Times New Roman isi 12 pt, judul 14 pt bold, subjudul 13 pt bold tetap digunakan.
+- PASS Hard Gate: tautan dan sintaks diperiksa; audit baru memiliki label, unduhan nyata, fokus keyboard dan tabel yang dapat digulir; tidak ada luapan halaman pada lebar 375 px.
+- PASS Purpose-Gate: tabel menunjukkan hasil per lapisan/citra; warna merah/jingga hanya menandai temuan geometri.
+- PASS Liveliness: ENERGY 1 / RHYTHM 2 / MOTION 1 tetap, fokus peta dan data nyata.
+- PASS Craftsmanship: tombol audit membuka lokasi gap, pergantian lapisan/dataset bekerja, hitung ulang sesuai Python; tidak ada error atau warning konsol.

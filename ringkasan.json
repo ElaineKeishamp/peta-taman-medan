@@ -210,5 +210,300 @@
     "Bangunan": 40,
     "Vegetasi": 30,
     "Lahan lainnya": 30
+  },
+  "quality_audit": {
+    "completeness": [
+      {
+        "dataset": "Referensi",
+        "field": "id",
+        "total": 728,
+        "filled": 728,
+        "missing": 0,
+        "ratio": 1.0
+      },
+      {
+        "dataset": "Referensi",
+        "field": "tile",
+        "total": 728,
+        "filled": 728,
+        "missing": 0,
+        "ratio": 1.0
+      },
+      {
+        "dataset": "Referensi",
+        "field": "category",
+        "total": 728,
+        "filled": 728,
+        "missing": 0,
+        "ratio": 1.0
+      },
+      {
+        "dataset": "Referensi",
+        "field": "area_m2",
+        "total": 728,
+        "filled": 728,
+        "missing": 0,
+        "ratio": 1.0
+      },
+      {
+        "dataset": "Hasil model",
+        "field": "id",
+        "total": 1526,
+        "filled": 1526,
+        "missing": 0,
+        "ratio": 1.0
+      },
+      {
+        "dataset": "Hasil model",
+        "field": "tile",
+        "total": 1526,
+        "filled": 1526,
+        "missing": 0,
+        "ratio": 1.0
+      },
+      {
+        "dataset": "Hasil model",
+        "field": "category",
+        "total": 1526,
+        "filled": 1526,
+        "missing": 0,
+        "ratio": 1.0
+      },
+      {
+        "dataset": "Hasil model",
+        "field": "area_m2",
+        "total": 1526,
+        "filled": 1526,
+        "missing": 0,
+        "ratio": 1.0
+      },
+      {
+        "dataset": "Sampel klasifikasi",
+        "field": "sampel",
+        "total": 100,
+        "filled": 100,
+        "missing": 0,
+        "ratio": 1.0
+      },
+      {
+        "dataset": "Sampel klasifikasi",
+        "field": "citra",
+        "total": 100,
+        "filled": 100,
+        "missing": 0,
+        "ratio": 1.0
+      },
+      {
+        "dataset": "Sampel klasifikasi",
+        "field": "id_referensi",
+        "total": 100,
+        "filled": 100,
+        "missing": 0,
+        "ratio": 1.0
+      },
+      {
+        "dataset": "Sampel klasifikasi",
+        "field": "kelas_referensi",
+        "total": 100,
+        "filled": 100,
+        "missing": 0,
+        "ratio": 1.0
+      },
+      {
+        "dataset": "Sampel klasifikasi",
+        "field": "kelas_hasil",
+        "total": 100,
+        "filled": 100,
+        "missing": 0,
+        "ratio": 1.0
+      },
+      {
+        "dataset": "Sampel klasifikasi",
+        "field": "luas_m2",
+        "total": 100,
+        "filled": 100,
+        "missing": 0,
+        "ratio": 1.0
+      },
+      {
+        "dataset": "Sampel klasifikasi",
+        "field": "lon",
+        "total": 100,
+        "filled": 100,
+        "missing": 0,
+        "ratio": 1.0
+      },
+      {
+        "dataset": "Sampel klasifikasi",
+        "field": "lat",
+        "total": 100,
+        "filled": 100,
+        "missing": 0,
+        "ratio": 1.0
+      },
+      {
+        "dataset": "Sampel posisi",
+        "field": "sampel",
+        "total": 50,
+        "filled": 50,
+        "missing": 0,
+        "ratio": 1.0
+      },
+      {
+        "dataset": "Sampel posisi",
+        "field": "citra",
+        "total": 50,
+        "filled": 50,
+        "missing": 0,
+        "ratio": 1.0
+      },
+      {
+        "dataset": "Sampel posisi",
+        "field": "id_referensi",
+        "total": 50,
+        "filled": 50,
+        "missing": 0,
+        "ratio": 1.0
+      },
+      {
+        "dataset": "Sampel posisi",
+        "field": "id_hasil",
+        "total": 50,
+        "filled": 50,
+        "missing": 0,
+        "ratio": 1.0
+      },
+      {
+        "dataset": "Sampel posisi",
+        "field": "x_referensi_m",
+        "total": 50,
+        "filled": 50,
+        "missing": 0,
+        "ratio": 1.0
+      },
+      {
+        "dataset": "Sampel posisi",
+        "field": "y_referensi_m",
+        "total": 50,
+        "filled": 50,
+        "missing": 0,
+        "ratio": 1.0
+      },
+      {
+        "dataset": "Sampel posisi",
+        "field": "x_hasil_m",
+        "total": 50,
+        "filled": 50,
+        "missing": 0,
+        "ratio": 1.0
+      },
+      {
+        "dataset": "Sampel posisi",
+        "field": "y_hasil_m",
+        "total": 50,
+        "filled": 50,
+        "missing": 0,
+        "ratio": 1.0
+      }
+    ],
+    "topology": [
+      {
+        "dataset": "Referensi",
+        "citra": "palu_12.tif",
+        "polygons": 299,
+        "invalid_before_repair": 0,
+        "invalid_after_repair": 0,
+        "duplicate_ids": 0,
+        "duplicate_geometries": 0,
+        "domain_m2": 260383.21134666598,
+        "coverage_m2": 260183.56152588825,
+        "coverage_ratio": 0.9992351535275582,
+        "overlap_count": 0,
+        "overlap_m2": 0.0,
+        "gap_count": 193,
+        "gap_m2": 199.15319027100483,
+        "excluded_sliver_candidates": 195,
+        "excluded_sliver_m2": 199.64983128008356,
+        "retained_sliver_candidates": 0,
+        "known_pixels": 1048576,
+        "nodata_pixels": 0
+      },
+      {
+        "dataset": "Hasil model",
+        "citra": "palu_12.tif",
+        "polygons": 723,
+        "invalid_before_repair": 0,
+        "invalid_after_repair": 0,
+        "duplicate_ids": 0,
+        "duplicate_geometries": 0,
+        "domain_m2": 260383.20641897747,
+        "coverage_m2": 259256.8232842742,
+        "coverage_ratio": 0.9956741329435393,
+        "overlap_count": 0,
+        "overlap_m2": 0.0,
+        "gap_count": 905,
+        "gap_m2": 1126.383133635134,
+        "excluded_sliver_candidates": 997,
+        "excluded_sliver_m2": 1126.383132769959,
+        "retained_sliver_candidates": 0,
+        "known_pixels": 1048576,
+        "nodata_pixels": 0
+      },
+      {
+        "dataset": "Referensi",
+        "citra": "palu_17.tif",
+        "polygons": 429,
+        "invalid_before_repair": 0,
+        "invalid_after_repair": 0,
+        "duplicate_ids": 0,
+        "duplicate_geometries": 0,
+        "domain_m2": 259564.14872029115,
+        "coverage_m2": 259392.81524580577,
+        "coverage_ratio": 0.999339918644739,
+        "overlap_count": 0,
+        "overlap_m2": 0.0,
+        "gap_count": 181,
+        "gap_m2": 171.3334744982516,
+        "excluded_sliver_candidates": 183,
+        "excluded_sliver_m2": 171.33347500799485,
+        "retained_sliver_candidates": 0,
+        "known_pixels": 1045325,
+        "nodata_pixels": 3251
+      },
+      {
+        "dataset": "Hasil model",
+        "citra": "palu_17.tif",
+        "polygons": 803,
+        "invalid_before_repair": 0,
+        "invalid_after_repair": 0,
+        "duplicate_ids": 0,
+        "duplicate_geometries": 0,
+        "domain_m2": 259564.14844261986,
+        "coverage_m2": 258214.58580764115,
+        "coverage_ratio": 0.9948006585593149,
+        "overlap_count": 0,
+        "overlap_m2": 0.0,
+        "gap_count": 1155,
+        "gap_m2": 1349.5626366425995,
+        "excluded_sliver_candidates": 1231,
+        "excluded_sliver_m2": 1349.5626371928495,
+        "retained_sliver_candidates": 0,
+        "known_pixels": 1045325,
+        "nodata_pixels": 3251
+      }
+    ],
+    "required_attributes_total": 10216,
+    "required_attributes_filled": 10216,
+    "attribute_completeness": 1.0,
+    "thresholds": {
+      "min_polygon_m2": 4,
+      "numerical_area_tolerance_m2": 0.01,
+      "completeness_ratio": 1,
+      "overlap_count": 0,
+      "invalid_geometry_count": 0,
+      "duplicate_id_count": 0,
+      "gap_m2": 0
+    },
+    "note": "Audit geometri asli dalam EPSG:32750. Gap dihitung di dalam domain piksel berlabel. Kandidat sliver didefinisikan sebagai komponen raster <4 m², bukan bukti bahwa semua objek kecil salah. Gap dan kandidat sliver dapat menunjuk area yang sama; keduanya tidak dijumlahkan. Nodata dikecualikan. Fragmen <=0,01 m² diabaikan sebagai toleransi numerik."
   }
 }
