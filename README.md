@@ -1,6 +1,6 @@
 # Peta Tutupan Lahan Palu dan Evaluasi Data
 
-Proyek Tahap 2 Materi 13–14, Dr. Syahriol Sitorus, M.IT. Wilayah studi: **dua cuplikan citra Palu, Sulawesi Tengah, Indonesia**. Proyek memakai data baru OpenEarthMap dan hasil klasifikasi Random Forest. Data taman Medan tidak digunakan dalam analisis ini.
+Proyek Tahap 2. Wilayah studi: **dua cuplikan citra Palu, Sulawesi Tengah, Indonesia**. Proyek memakai data baru OpenEarthMap dan hasil klasifikasi Random Forest. 
 
 Seluruh metrik dihitung dari data nyata: **100 poligon klasifikasi dan 50 pasangan pusat bangunan**, bukan angka contoh atau koordinat yang sengaja digeser.
 
@@ -14,11 +14,6 @@ Tabel, perhitungan, dan citra sumber tersedia dalam folder proyek; pustaka Leafl
 
 Server lokal opsional: `python -m http.server 8000 --bind 127.0.0.1`, lalu buka [localhost:8000](http://127.0.0.1:8000/).
 
-- `laporan-evaluasi.docx`: laporan Word yang dapat diedit.
-- `laporan-evaluasi.pdf`: laporan PDF dengan isi yang sama.
-- Kedua laporan menggunakan Times New Roman: isi 12 pt, judul 14 pt bold, subjudul 13 pt bold.
-
-Atas permintaan pemilik, versi Palu dipublikasikan ke branch **main** untuk menggantikan judul, data spasial, dan isi website taman Medan. Versi sebelumnya tetap tersedia dalam riwayat Git; branch `codex/evaluasi-kualitas-data` menyimpan hasil tahap sebelumnya. URL repository tetap bernama `peta-taman-medan` agar alamat website yang sudah dibagikan tetap berlaku.
 
 ## Data sumber dan alasan pemilihan
 
@@ -28,10 +23,6 @@ RGB diperoleh dari [salinan OpenEarthMap oleh ISP Universitat de Valencia](https
 
 Arsip sumber hanya memuat tujuh citra dan tujuh label yang dipakai, sehingga tidak diperlukan unduhan seluruh dataset 9 GB. Tanggal pengunduhan/analisis 3 Desember 2026. Dataset bersifat historis; tidak diklaim menggambarkan keadaan Palu saat ini.
 
-| Penggunaan | Citra |
-|---|---|
-| Latihan resmi | palu_2, palu_3, palu_10, palu_14, palu_16 |
-| Validasi resmi untuk pengujian proyek | palu_12, palu_17 |
 
 Seluruh tapak latihan tidak bertumpang tindih dengan tapak pengujian. Anotasi kedua citra uji tidak digunakan melatih model. “Validasi resmi” adalah nama pembagian dataset; pada proyek ini fungsinya sebagai data uji terpisah. Parameter model tidak dituning terhadap hasil uji ini.
 
