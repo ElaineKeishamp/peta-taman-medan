@@ -82,7 +82,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   ['nav-map','nav-evaluation','nav-documents'].forEach(id=>$(id).removeAttribute('aria-current'));
   $(hash==='dokumen'?'nav-documents':evaluationView?'nav-evaluation':'nav-map').setAttribute('aria-current','page');
   document.title=evaluationView?'Evaluasi Data | Peta Tutupan Lahan Palu':'Peta Tutupan Lahan Palu | Evaluasi Data';
-  if(map)map.invalidateSize();
+  if(map){map.invalidateSize({pan:false});if(hash!=='dokumen')fitScene();}
   const target=document.getElementById(hash);if(target&&!target.hidden)target.scrollIntoView({block:'start'});
  }
  function selectedObjects(key='prediction'){
@@ -136,6 +136,15 @@ window.addEventListener('DOMContentLoaded',()=>{
   dx.forEach((v,i)=>{const dot=node('circle',{cx:px(v),cy:py(dy[i]),r:4,fill:'#245b3b',opacity:.8}),title=document.createElementNS(ns,'title');title.textContent=data.position_samples[i].sampel+': dx '+fmt(v)+', dy '+fmt(dy[i])+' m';dot.appendChild(title);});
  }
  function sceneBounds(s){return [[s.bounds[1],s.bounds[0]],[s.bounds[3],s.bounds[2]]];}
+ function fitScene(){
+  if(!map||!$('map').clientWidth||!$('map').clientHeight)return;
+  const bounds=L.latLngBounds(sceneBounds(data.scenes.find(s=>s.id===sceneId)));
+  map.setMinZoom(10);
+  const zoom=map.getBoundsZoom(bounds,false,L.point(24,24));
+  map.setMinZoom(Math.max(10,zoom-.2));
+  map.setMaxBounds(bounds.pad(.2));
+  map.fitBounds(bounds,{padding:[12,12],animate:false});
+ }
  function popupSample(r){return '<h3>'+esc(r.sampel)+' · '+esc(r.citra)+'</h3>Referensi: '+esc(r.nama_referensi)+'<br>Hasil: '+esc(r.nama_hasil)+'<br>Status: <strong>'+(r.sesuai?'Benar':'Salah')+'</strong><br>Luas: '+fmt(r.luas_m2)+' m²<br>ID referensi: '+esc(r.id_referensi);}
  function popupPosition(r){return '<h3>'+esc(r.sampel)+' · '+esc(r.citra)+'</h3>dx: '+fmt(r.dx_m)+' m<br>dy: '+fmt(r.dy_m)+' m<br>Error radial: '+fmt(r.error_m)+' m<br>IoU pasangan: '+fmt(r.iou,3)+'<br>ID referensi: '+esc(r.id_referensi);}
  function refreshMap(fit=false){
@@ -155,15 +164,20 @@ window.addEventListener('DOMContentLoaded',()=>{
    L.circleMarker([r.lat_hasil,r.lon_hasil],{radius:3,color:'#813807',fillColor:'#813807',fillOpacity:1,weight:1}).addTo(groups.position).bindPopup(popupPosition(r));
   });
   Object.entries(groups).forEach(([key,g])=>{if($('layer-'+key).checked)g.addTo(map);});
-  if(fit)map.fitBounds(bounds,{padding:[15,15]});
+  if(fit)fitScene();
   $('map-status').textContent=$('layer-samples').checked?samples.length+' sampel ditampilkan':'';
   renderObjects();
  }
  function initMap(){
   if(!window.L){$('map-status').textContent='Pustaka peta gagal dimuat. Periksa internet lalu muat ulang. Tabel dan laporan tetap tersedia.';$('fit-map').disabled=true;return;}
-  map=L.map('map',{maxZoom:23,minZoom:10,zoomSnap:.1,zoomDelta:.5});
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxNativeZoom:19,maxZoom:23,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+  map=L.map('map',{maxZoom:23,minZoom:10,zoomSnap:.1,zoomDelta:.5,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false});
   L.control.scale({imperial:false}).addTo(map);refreshMap(true);
+  let previousSize='';
+  new ResizeObserver(entries=>{
+   const rect=entries[0].contentRect,size=Math.round(rect.width)+'x'+Math.round(rect.height);
+   if(!rect.width||!rect.height||size===previousSize)return;
+   previousSize=size;map.invalidateSize({pan:false});fitScene();
+  }).observe($('map'));
  }
  function focusSample(id,kind){
   if(!map){$('sample-count').textContent='Peta belum tersedia. Data sampel tetap dapat dibaca dari tabel/CSV.';return;}

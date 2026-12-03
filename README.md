@@ -159,8 +159,13 @@ Pembaruan tampilan peta:
 
 - Peta langsung berada di bawah header; kontrol berada di panel samping. Pada ponsel, peta tampil sebelum panel.
 - Tanggal analisis dan paragraf pembuka dihapus dari halaman. Judul cukup “Tutupan Lahan Palu”.
-- Poligon memakai isi transparan 18% agar citra tetap terbaca. Peta dasar OpenStreetMap hanya sebagai konteks, bukan sumber perhitungan evaluasi; atribusi tetap ditampilkan.
+- Poligon memakai isi transparan 18% agar citra tetap terbaca. Citra ditampilkan langsung dari berkas lokal tanpa permintaan tile peta dasar eksternal.
 - PASS Hard Gate — ukuran desktop 1280×720: peta 980×625 px, halaman tepat 720 px tanpa luapan; ponsel 375×812: peta tinggi 702 px, lebar halaman 360 px; tablet 768 px tanpa luapan.
 - PASS Purpose-Gate — peta menjadi area utama; panel memuat kontrol tanpa paragraf pengantar, warna tetap menunjukkan kelas.
 - PASS Liveliness — ENERGY 1 / RHYTHM 2 / MOTION 1; citra Palu dan batas objek menjadi fokus, judul ringkas di header.
 - PASS Craftsmanship — pergantian citra, filter, pencarian, semua lapisan, navigasi evaluasi/dokumen dan hitung ulang diperiksa melalui browser. Tidak ada error/warning konsol; hasil hitung tetap sesuai Python.
+
+Koreksi peta setelah laporan error 403: permintaan tile OpenStreetMap dihapus. Pembesaran kini menyesuaikan ukuran kontainer melalui ResizeObserver dan setelah perpindahan menu. Batas zoom keluar mengikuti ukuran citra; pan dibatasi di sekitar cuplikan sumber.
+
+- PASS Hard Gate — tidak ada elemen tile atau URL layanan tile; citra, poligon dan atribusi tetap tersedia dari berkas proyek.
+- PASS Craftsmanship — pada desktop 1920×1080, citra tampil sekitar 918 px pada area peta 985 px; sesudah zoom keluar dua kali tetap sekitar 799 px. Pada tampilan evaluasi, citra sekitar 565 px pada area 620 px. Pada ponsel 375 px, citra menyesuaikan lebar 325 px tanpa luapan. Pergantian menu dan ukuran layar serta hitung ulang diperiksa tanpa error konsol.
