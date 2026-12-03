@@ -402,41 +402,45 @@ def report_flow(result):
     flow = []
     add = lambda text, kind='body': flow.append((kind, text))
     tab = lambda headers, rows, fractions: flow.append(('table', (headers, rows, fractions)))
-    add('LAPORAN EVALUASI KUALITAS PEMETAAN<br/>TUTUPAN LAHAN PALU', 'title')
+    add('KETEPATAN PETA BANGUNAN, VEGETASI,<br/>DAN LAHAN LAINNYA DI KOTA PALU', 'title')
     add('Materi 13-14: Evaluasi Kualitas Data dan Hasil Analisis<br/>'
-        'Dosen: Dr. Syahriol Sitorus, M.IT<br/>Tanggal analisis: 3 Desember 2026')
+        'Elaine Keisha Marsaulina Pasaribu | NIM 241712057<br/>'
+        'Teknik Informatika, Universitas Sumatera Utara<br/>'
+        'Dosen: Dr. Syahriol Sitorus, M.IT')
     add('1. Tujuan dan Data yang Digunakan', 'heading')
-    add('Proyek ini menguji hasil pemetaan otomatis pada dua cuplikan citra Palu, '
-        'Sulawesi Tengah. Yang dinilai adalah kesesuaian jenis tutupan lahan dan '
-        'posisi pusat bangunan. Hasil model dibandingkan dengan anotasi manual '
-        'OpenEarthMap, yaitu label yang dibuat oleh penyusun dataset dari citra satelit.')
-    add('Data ini menggantikan data taman Medan. Citra sumber berasal dari xBD/Maxar '
-        'dan memiliki informasi koordinat. Label manual diperoleh dari rilis resmi '
-        'OpenEarthMap, sedangkan citra RGB diperoleh dari salinan dataset oleh '
-        'ISP Universitat de Valencia. Sumber dan sidik digital setiap berkas '
-        'disimpan dalam arsip data-palu.zip.')
+    add('Proyek ini memeriksa apakah program mengenali bangunan, tumbuhan, dan '
+        'lahan lainnya dengan benar pada dua cuplikan gambar satelit Kota Palu. '
+        'Jenis penutup permukaan bumi ini disebut tutupan lahan. Yang diperiksa '
+        'adalah jenis setiap area dan posisi pusat bangunan.')
+    add('Gambar satelit berasal dari xBD/Maxar. Salinan gambar berwarna (RGB) '
+        'diunduh dari dataset OpenEarthMap milik ISP Universitat de Valencia '
+        'di Hugging Face. Penanda pembanding diambil dari rilis resmi OpenEarthMap '
+        'di Zenodo. Penanda tersebut dibuat manusia untuk menunjukkan jenis '
+        'setiap bagian gambar. Tautan sumber terdapat pada bagian akhir laporan.')
     add('1.1 Pemisahan data latihan dan pengujian', 'subheading')
     tab(['Penggunaan', 'Data'], [
-        ['Latihan model', '5 citra: palu_2, palu_3, palu_10, palu_14, palu_16'],
+        ['Belajar dari contoh', '5 gambar: palu_2, palu_3, palu_10, palu_14, palu_16'],
         ['Pengujian', '2 citra: palu_12 dan palu_17'],
         ['Sampel klasifikasi', '100 poligon: 40 bangunan, 30 vegetasi, 30 lahan lainnya'],
         ['Sampel posisi', '50 pusat bangunan: 25 dari setiap citra uji'],
     ], [.36, .64])
-    add('Tapak kelima citra latihan tidak bertumpang tindih dengan kedua citra uji. '
-        'Label pada citra uji tidak dipakai melatih model. Model Random Forest '
-        'belajar dari warna dan tekstur 90.000 piksel latihan, lalu menentukan kelas '
-        'pada citra uji. Pengaturan model ditetapkan sebelum melihat hasil pengujian.')
+    add('Program Random Forest belajar dari warna dan tekstur 90.000 bagian '
+        'kecil gambar, yang disebut piksel. Lokasi gambar untuk belajar berbeda '
+        'dari lokasi gambar pengujian. Jawaban pada gambar pengujian tidak '
+        'diberikan saat program belajar. Pengaturan program ditetapkan sebelum pengujian.')
     add('1.2 Kelas yang diperiksa', 'subheading')
     add('Label asli dikelompokkan menjadi tiga kelas: bangunan; vegetasi, yang '
         'mencakup pohon, rumput, dan lahan pertanian; serta lahan lainnya, yang '
         'mencakup jalan, permukaan terbangun selain bangunan, tanah terbuka, dan air. '
-        'Sampel diambil dari poligon hasil anotasi, bukan titik atau area rekaan.')
+        'Poligon berarti area pada peta yang memiliki batas. Sampel diambil '
+        'dari area yang ditandai manusia.')
 
     add('', 'pagebreak')
     add('2. Hasil Pengujian Klasifikasi', 'heading')
-    add('Setiap poligon sampel memiliki satu kelas referensi. Kelas hasil ditentukan '
-        'dari kelas model yang paling banyak muncul di dalam poligon tersebut. '
-        'Baris tabel berikut adalah kelas referensi; kolomnya adalah kelas hasil model.')
+    add('Baris tabel menunjukkan jenis area menurut penanda manusia '
+        '(referensi/pembanding). Kolom menunjukkan jenis menurut program. '
+        'Jenis hasil ditentukan dari prediksi yang paling banyak di dalam area '
+        'sampel. Angka diagonal, dari kiri atas ke kanan bawah, adalah hasil yang benar.')
     matrix = c['matrix']
     rows = [[NAMES[i+1]]+list(row)+[sum(row)] for i, row in enumerate(matrix)]
     cols = np.sum(matrix, axis=0).tolist()
@@ -446,19 +450,26 @@ def report_flow(result):
     add('2.1 Overall Accuracy dan Kappa', 'subheading')
     diagonal = ' + '.join(str(matrix[i][i]) for i in range(3))
     marginal = ' + '.join(str(sum(matrix[i]))+' × '+str(cols[i]) for i in range(3))
-    add('Overall Accuracy (OA) menunjukkan bagian sampel yang diklasifikasikan '
-        'dengan benar. Jumlah benar = '+diagonal+' = '+str(c['correct'])+'. '
+    add('Overall Accuracy (OA) adalah persentase seluruh sampel yang jenisnya '
+        'dikenali dengan benar. Rumus umum: <b>OA = jumlah sampel benar / '
+        'seluruh sampel × 100%</b>. Jumlah benar = '+diagonal+' = '+str(c['correct'])+'. '
         'OA = '+str(c['correct'])+'/'+str(c['n'])+' × 100% = <b>'+pct(c['oa'])+'</b>.')
-    add('Kappa memperhitungkan kesesuaian yang bisa terjadi secara kebetulan. '
+    add('Kappa mengukur kecocokan program dan pembanding setelah memperhitungkan '
+        'kemungkinan cocok secara kebetulan. Rumus umum: <b>Kappa = (Po − Pe) / '
+        '(1 − Pe)</b>. Po adalah OA dalam desimal; Pe adalah jumlah hasil kali '
+        'total setiap baris dan kolom, dibagi jumlah sampel kuadrat. '
         'Pe = ('+marginal+')/100² = '+fmt(c['pe'], 4)+'. '
         'Kappa = ('+fmt(c['oa'], 4)+' - '+fmt(c['pe'], 4)+')/(1 - '+fmt(c['pe'], 4)+') '
         '= <b>'+fmt(c['kappa'], 4)+'</b>.')
     add('2.2 Ketepatan setiap kelas', 'subheading')
     tab(['Kelas', 'PA', 'UA'], [[r['name'], pct(r['pa']), pct(r['ua'])]
                                for r in c['per_class']], [.50, .25, .25])
-    add('Producer Accuracy (PA) = nilai diagonal dibagi jumlah baris. '
-        'User Accuracy (UA) = nilai diagonal dibagi jumlah kolom. Contoh vegetasi: '
-        'PA = 25/30 = 83,33%; UA = 25/38 = 65,79%. Jadi, sebagian hasil berlabel '
+    add('Producer Accuracy (PA) menunjukkan berapa banyak area suatu jenis pada '
+        'pembanding yang dikenali dengan benar. <b>PA = jumlah benar / total '
+        'jenis itu pada pembanding × 100%</b>. User Accuracy (UA) menunjukkan '
+        'berapa banyak label suatu jenis dari program yang ternyata benar. '
+        '<b>UA = jumlah benar / total label jenis itu dari program × 100%</b>. Contoh vegetasi: '
+        'PA = 25/30 × 100% = 83,33%; UA = 25/38 × 100% = 65,79%. Jadi, sebagian hasil berlabel '
         'vegetasi sebenarnya termasuk kelas lain.')
     add('Hasil belum mencapai contoh target materi, yaitu OA minimal 85% dan Kappa '
         'minimal 0,80. Kesalahan terbanyak adalah 13 poligon lahan lainnya yang '
@@ -467,16 +478,23 @@ def report_flow(result):
 
     add('', 'pagebreak')
     add('3. Hasil Pengujian Posisi', 'heading')
-    add('Posisi yang dibandingkan adalah titik pusat bangunan hasil model dengan '
-        'titik pusat bangunan pada anotasi manual. Koordinat diubah ke WGS84/UTM '
-        'zona 50 Selatan (EPSG:32750), sehingga selisihnya dihitung dalam meter.')
-    add('Pasangan ditentukan berdasarkan irisan bentuk bangunan. Hanya pasangan '
-        'yang saling menjadi kecocokan terbaik, memiliki rasio irisan terhadap '
-        'gabungan area (IoU) minimal 0,25, dan tidak terpotong tepi citra yang dipakai. '
-        'Ditemukan '+str(s['matched_buildings'])+' pasangan dari '
-        +str(s['reference_buildings'])+' bangunan referensi. Dari pasangan yang lolos, '
-        '50 dipilih acak, bukan diurutkan berdasarkan error terkecil.')
+    add('Titik pusat bangunan hasil program dibandingkan dengan penanda manusia. '
+        'Koordinat memakai WGS84/UTM zona 50 Selatan (EPSG:32750), '
+        'sehingga selisih posisi dihitung dalam meter.')
+    add('Bangunan dipasangkan jika saling paling cocok, perbandingan luas irisan '
+        'dan gabungannya (IoU) minimal 0,25, serta tidak terpotong tepi gambar. '
+        'Dari '+str(s['reference_buildings'])+' bangunan pembanding, '
+        +str(s['matched_buildings'])+' mendapat pasangan. Sebanyak 50 pasangan '
+        'dipilih acak untuk pengujian.')
     add('3.1 Perhitungan RMSE dan CE90', 'subheading')
+    add('RMSE merangkum besar selisih posisi; nilai kecil berarti posisi lebih '
+        'dekat dengan pembanding. Rumus umum: <b>RMSE X = √(Σdx²/n); '
+        'RMSE Y = √(Σdy²/n); RMSE 2D = √[Σ(dx² + dy²)/n]</b>. '
+        'Σ berarti jumlah seluruh nilai; n adalah jumlah pasangan. '
+        '2D menggabungkan arah X dan Y.')
+    add('CE90 adalah perkiraan radius yang mencakup 90% kesalahan posisi. '
+        'Rumus materi: <b>CE90 = 1,5175 × RMSE 2D</b>, dengan asumsi kesalahan '
+        'bersebaran normal dan seimbang ke segala arah, tanpa bias.')
     add('Untuk setiap titik: dx = X hasil - X referensi; dy = Y hasil - Y referensi. '
         'Jumlah dx² = '+fmt(p['sum_dx2'])+' m²; jumlah dy² = '+fmt(p['sum_dy2'])+' m²; n = 50.')
     add('RMSE X = √('+fmt(p['sum_dx2'])+'/50) = '+fmt(p['rmse_x_m'])+' m.<br/>'
@@ -490,30 +508,28 @@ def report_flow(result):
         ['Persentil 90% error sampel', fmt(p['p90_empiris_m'])+' m'],
         ['Error terbesar dalam sampel', fmt(p['maximum_m'])+' m'],
     ], [.65, .35])
-    add('CE90 memakai rumus pada materi, dengan asumsi error normal sirkular dan '
-        'tanpa bias. Sebagai pembanding, 90% error pada 50 sampel berada pada atau '
-        'di bawah '+fmt(p['p90_empiris_m'])+' m menurut persentil empiris. '
-        'Nilai CE90 tidak dianggap sebagai jaminan ketelitian GPS.')
     add('3.2 Arti hasil posisi', 'subheading')
-    add('Bias X dan Y relatif kecil dibanding RMSE. Namun, error terbesar '
-        +fmt(p['maximum_m'])+' m menunjukkan adanya hasil batas bangunan yang '
-        'masih meleset. Pada contoh toleransi tugas untuk skala 1:2.500 '
-        '(0,0005 × 2.500 = 1,25 m), RMSE 2D belum memenuhi batas. '
-        'Uji ini menilai posisi pusat hasil ekstraksi terhadap anotasi citra, '
-        'bukan ketelitian absolut terhadap titik kontrol lapangan.')
-    add('Pola spasial besar error diperiksa dengan Moran I pada empat tetangga '
+    add('Bias adalah rata-rata selisih posisi; simpangan baku menunjukkan '
+        'penyebarannya. Sebanyak 90% sampel memiliki selisih paling besar '
+        +fmt(p['p90_empiris_m'])+' m. RMSE 2D belum memenuhi contoh toleransi '
+        'skala 1:2.500, yaitu 0,0005 × 2.500 = 1,25 m. '
+        'Hasil ini mengukur kecocokan terhadap penanda pada gambar, '
+        'bukan ketelitian GPS atau pengukuran lapangan.')
+    add('Moran I dipakai untuk memeriksa apakah kesalahan besar berkumpul '
+        'di suatu lokasi. Pemeriksaan memakai empat titik '
         'terdekat yang saling dihubungkan. Moran I = '+fmt(p['moran_i_radial'],4)+
         '; p dari 999 pengacakan = '+fmt(p['moran_p_permutation'],3)+'. '+
         ('Pada batas 0,05, sampel menunjukkan pengelompokan error yang perlu ditinjau.'
          if p['moran_p_permutation']<.05 else
-         'Pada batas 0,05, belum ada bukti yang cukup bahwa besar error mengelompok. '
-         'Hasil ini tidak membuktikan semua kesalahan sepenuhnya acak.'))
+         'Pada batas 0,05, belum ada bukti kuat bahwa kesalahan mengelompok. '
+         'Ini tidak berarti semua kesalahan pasti acak.'))
 
     add('', 'pagebreak')
     add('4. Kelengkapan Atribut dan Topologi', 'heading')
     audit = s['quality_audit']
-    add('Kelengkapan atribut dihitung sebagai jumlah isian wajib yang terisi dibagi '
-        'seluruh isian wajib. Nilai kosong dan angka tidak berhingga dianggap tidak terisi. '
+    add('Atribut berarti keterangan objek, misalnya ID, jenis, luas, dan koordinat. '
+        '<b>Kelengkapan = isian wajib terisi / seluruh isian wajib × 100%</b>. '
+        'Nilai kosong dan angka tidak berhingga dianggap tidak terisi. '
         'Targetnya 100%. Kelengkapan ini tidak berarti seluruh objek kota sudah terpetakan.')
     grouped = {}
     for row in audit['completeness']:
@@ -539,7 +555,8 @@ def report_flow(result):
         ['Kandidat sliver dikeluarkan']+[totals[n]['excluded_sliver_candidates'] for n in totals],
         ['Kandidat sliver tersisa']+[totals[n]['retained_sliver_candidates'] for n in totals],
     ], [.5,.25,.25])
-    add('Gap adalah area berlabel yang tidak lagi tertutup poligon setelah komponen '
+    add('Topologi adalah susunan hubungan batas area pada peta. Overlap berarti '
+        'dua area saling menumpuk. Gap berarti celah kosong: area berlabel yang tidak lagi tertutup poligon setelah komponen '
         'kecil disaring. Kandidat sliver ditetapkan sebagai komponen raster di bawah '
         '4 m²; objek kecil tersebut belum tentu salah. Satu area dapat tercatat '
         'sebagai gap dan kandidat sliver, sehingga jumlahnya tidak dijumlahkan. '
@@ -577,6 +594,9 @@ def report_flow(result):
         'rilis data: zenodo.org/records/7223446. Atribusi citra Palu: xBD/Maxar, '
         'lisensi CC BY-NC-SA 4.0. Citra RGB: salinan ISP Universitat de Valencia '
         'di Hugging Face, openearthmap-taco.')
+    add('Label manual: https://zenodo.org/records/7223446<br/>'
+        'Gambar RGB: https://huggingface.co/datasets/isp-uv-es/openearthmap-taco<br/>'
+        'Website: https://elainekeishamp.github.io/peta-taman-medan/')
     add('Bukti lengkap tersedia pada uji-klasifikasi.csv (100 baris), '
         'uji-posisi.csv (50 baris), kelengkapan-atribut.csv, audit-topologi.csv, '
         'temuan-topologi.geojson, data-palu.zip, dan analisis.py. '
@@ -606,7 +626,7 @@ def make_reports(result, output):
         pdfmetrics.registerFont(TTFont(name, str(font_dir/file)))
     pdfmetrics.registerFontFamily('TNR', normal='TNR', bold='TNR-Bold', italic='TNR', boldItalic='TNR-Bold')
     styles = {
-        'body': ParagraphStyle('body', fontName='TNR', fontSize=12, leading=17, spaceAfter=7, alignment=TA_JUSTIFY),
+        'body': ParagraphStyle('body', fontName='TNR', fontSize=12, leading=16, spaceAfter=5, alignment=TA_JUSTIFY),
         'title': ParagraphStyle('title', fontName='TNR-Bold', fontSize=14, leading=19, spaceAfter=12, alignment=TA_CENTER),
         'heading': ParagraphStyle('heading', fontName='TNR-Bold', fontSize=14, leading=19, spaceAfter=8, spaceBefore=9, keepWithNext=True),
         'subheading': ParagraphStyle('subheading', fontName='TNR-Bold', fontSize=13, leading=18, spaceAfter=6, spaceBefore=7, keepWithNext=True),
@@ -678,7 +698,7 @@ def make_reports(result, output):
     def page_number(canvas,doc):
         canvas.setFont('TNR',12);canvas.drawCentredString(A4[0]/2,28,str(doc.page))
     SimpleDocTemplate(str(output/'laporan-evaluasi.pdf'),pagesize=A4,leftMargin=72,rightMargin=72,
-                      topMargin=54,bottomMargin=54,title='Evaluasi Kualitas Pemetaan Tutupan Lahan Palu',
+                      topMargin=54,bottomMargin=54,title='Ketepatan Peta Bangunan, Vegetasi, dan Lahan Lainnya di Kota Palu',
                       author='ElaineKeishamp').build(story,onFirstPage=page_number,onLaterPages=page_number)
     footer=section.footer.paragraphs[0];footer.alignment=WD_ALIGN_PARAGRAPH.CENTER
     field=OxmlElement('w:fldSimple');field.set(qn('w:instr'),'PAGE')
@@ -686,7 +706,7 @@ def make_reports(result, output):
     fonts.set(qn('w:ascii'),'Times New Roman');fonts.set(qn('w:hAnsi'),'Times New Roman')
     pr.append(fonts);size=OxmlElement('w:sz');size.set(qn('w:val'),'24');pr.append(size);r.append(pr)
     text=OxmlElement('w:t');text.text='1';r.append(text);field.append(r);footer._p.append(field)
-    document.core_properties.title='Evaluasi Kualitas Pemetaan Tutupan Lahan Palu'
+    document.core_properties.title='Ketepatan Peta Bangunan, Vegetasi, dan Lahan Lainnya di Kota Palu'
     document.core_properties.author='ElaineKeishamp'
     document.save(output/'laporan-evaluasi-lengkap.docx')
 
